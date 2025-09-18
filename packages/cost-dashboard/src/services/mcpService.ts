@@ -1,13 +1,10 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { spawn } from 'child_process';
+import { AWSCredentials } from '../types/aws';
 
-export interface AWSCredentials {
-  accessKeyId: string;
-  secretAccessKey: string;
-  region: string;
-  sessionToken?: string;
-}
+// Interface para compatibilidade com o código existente
+export { AWSCredentials };
 
 export interface CostAnalysisRequest {
   accountId?: string;
@@ -31,10 +28,16 @@ class MCPService {
   private client: Client | null = null;
   private isConnected = false;
   private transport: StdioClientTransport | null = null;
+  private currentCredentials: AWSCredentials | null = null;
 
-  async connect(): Promise<boolean> {
+  async connect(credentials?: AWSCredentials): Promise<boolean> {
     try {
       console.log('Connecting to AWS MCP Server...');
+      
+      // Se credenciais foram fornecidas, armazená-las
+      if (credentials) {
+        this.currentCredentials = credentials;
+      }
       
       // Configurar o processo do MCP Server oficial da AWS
       const serverProcess = spawn('python', [
@@ -43,7 +46,10 @@ class MCPService {
       ], {
         env: {
           ...process.env,
-          AWS_REGION: 'us-east-1',
+          AWS_REGION: this.currentCredentials?.region || 'us-east-1',
+          AWS_ACCESS_KEY_ID: this.currentCredentials?.accessKeyId,
+          AWS_SECRET_ACCESS_KEY: this.currentCredentials?.secretAccessKey,
+          AWS_SESSION_TOKEN: this.currentCredentials?.sessionToken,
           AWS_API_MCP_PROFILE_NAME: 'default'
         }
       });
@@ -87,11 +93,31 @@ class MCPService {
         this.transport = null;
       }
       this.isConnected = false;
+      this.currentCredentials = null;
       console.log('Disconnected from AWS MCP Server');
     } catch (error) {
       console.error('Error disconnecting from MCP Server:', error);
       this.isConnected = false;
     }
+  }
+
+  async updateCredentials(credentials: AWSCredentials): Promise<boolean> {
+    try {
+      // Desconectar se já estiver conectado
+      if (this.isConnected) {
+        await this.disconnect();
+      }
+      
+      // Reconectar com as novas credenciais
+      return await this.connect(credentials);
+    } catch (error) {
+      console.error('Error updating credentials:', error);
+      return false;
+    }
+  }
+
+  getCurrentCredentials(): AWSCredentials | null {
+    return this.currentCredentials;
   }
 
   async initializeAWSConnection(credentials: AWSCredentials): Promise<MCPResponse> {
