@@ -26,6 +26,7 @@ import {
   Warning,
 } from '@mui/icons-material';
 import { useMCP } from '../hooks/useMCP';
+import { useAWSAccount } from '../contexts/AWSAccountContext';
 import MCPToolsPanel from '../components/MCPToolsPanel';
 import MCPStatusIndicator from '../components/MCPStatusIndicator';
 import AWSConnectionDialog from '../components/AWSConnectionDialog';
@@ -92,6 +93,7 @@ const MCP_CAPABILITIES = [
 
 export default function MCPToolsPage() {
   const mcp = useMCP();
+  const { selectedAccount } = useAWSAccount();
   const [tabValue, setTabValue] = useState(0);
   const [showAWSDialog, setShowAWSDialog] = useState(false);
 

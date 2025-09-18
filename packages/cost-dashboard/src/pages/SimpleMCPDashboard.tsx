@@ -43,6 +43,7 @@ import {
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useClient } from '../contexts/ClientContext';
+import { useAWSAccount } from '../contexts/AWSAccountContext';
 import { useMCP } from '../hooks/useMCP';
 import AWSConnectionDialog from '../components/AWSConnectionDialog';
 import MCPStatusIndicator from '../components/MCPStatusIndicator';
@@ -77,12 +78,6 @@ const mcpOptions = [
   { id: 'performance-monitor', name: 'Performance Monitor MCP', icon: <Speed color="primary" /> },
 ];
 
-const awsAccounts = [
-  { id: 'prod-001', name: 'Produção Principal', region: 'us-east-1' },
-  { id: 'dev-002', name: 'Desenvolvimento', region: 'us-west-2' },
-  { id: 'staging-003', name: 'Staging', region: 'eu-west-1' },
-];
-
 const actionsByMCP = {
   'security-analyzer': [
     'Análise de IAM Policies',
@@ -106,6 +101,7 @@ const actionsByMCP = {
 
 export const SimpleMCPDashboard: React.FC = () => {
   const { clients, selectedClient, selectClient } = useClient();
+  const { accounts, selectedAccount } = useAWSAccount();
   const mcp = useMCP();
   const [activeStep, setActiveStep] = useState(0);
   const [selectedMCP, setSelectedMCP] = useState('');
@@ -262,7 +258,7 @@ export const SimpleMCPDashboard: React.FC = () => {
               Selecione as Contas AWS
             </Typography>
             <FormGroup>
-              {awsAccounts.map((account) => (
+              {accounts.map((account) => (
                 <FormControlLabel
                   key={account.id}
                   control={
@@ -275,7 +271,7 @@ export const SimpleMCPDashboard: React.FC = () => {
                     <Box>
                       <Typography variant="body1">{account.name}</Typography>
                       <Typography variant="caption" color="text.secondary">
-                        {account.region}
+                        {account.region} • {account.accountId}
                       </Typography>
                     </Box>
                   }

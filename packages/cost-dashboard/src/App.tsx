@@ -77,7 +77,11 @@ const AppRoutes: React.FC = () => {
 };
 
 const App: React.FC = () => {
-  return <AppRoutes />;
+  return (
+    <AWSAccountProvider>
+      <AppRoutes />
+    </AWSAccountProvider>
+  );
 };
 
 export default App;

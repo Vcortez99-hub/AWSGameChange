@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import mcpService, { AWSCredentials, CostAnalysisRequest, MCPResponse } from '../services/mcpService';
+import { useAWSAccount } from '../contexts/AWSAccountContext';
 
 export interface MCPState {
   isConnected: boolean;
@@ -20,6 +21,7 @@ export interface MCPOperations {
 }
 
 export function useMCP(): [MCPState, MCPOperations] {
+  const { selectedAccount } = useAWSAccount();
   const [state, setState] = useState<MCPState>({
     isConnected: false,
     isLoading: false,
@@ -27,12 +29,12 @@ export function useMCP(): [MCPState, MCPOperations] {
     awsConnected: false,
   });
 
-  // Conectar ao MCP Server
+  // Conectar ao MCP Server com credenciais da conta selecionada
   const connect = useCallback(async (): Promise<boolean> => {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
     
     try {
-      const success = await mcpService.connect();
+      const success = await mcpService.connect(selectedAccount?.credentials);
       setState(prev => ({
         ...prev,
         isConnected: success,
@@ -49,7 +51,14 @@ export function useMCP(): [MCPState, MCPOperations] {
       }));
       return false;
     }
-  }, []);
+  }, [selectedAccount]);
+
+  // Reconectar quando a conta selecionada mudar
+  useEffect(() => {
+    if (selectedAccount && state.isConnected) {
+      mcpService.updateCredentials(selectedAccount.credentials);
+    }
+  }, [selectedAccount, state.isConnected]);
 
   // Desconectar do MCP Server
   const disconnect = useCallback(async (): Promise<void> => {
