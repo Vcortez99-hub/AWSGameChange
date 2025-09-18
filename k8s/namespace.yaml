@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aws-gamechange
+  labels:
+    name: aws-gamechange
+    environment: production
+    app: aws-gamechange-platform
+  annotations:
+    description: "AWS GameChange Security Assessment Platform"
+    contact: "devops@company.com"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aws-gamechange-dev
+  labels:
+    name: aws-gamechange-dev
+    environment: development
+    app: aws-gamechange-platform
+  annotations:
+    description: "AWS GameChange Security Assessment Platform - Development"
+    contact: "devops@company.com"

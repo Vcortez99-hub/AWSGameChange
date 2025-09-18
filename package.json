@@ -1,0 +1,57 @@
+{
+  "name": "mcp-aws-assessment",
+  "version": "1.0.0",
+  "description": "MCP-based AWS Assessment Platform for automated cloud infrastructure analysis",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "bootstrap": "lerna bootstrap",
+    "build": "lerna run build",
+    "test": "lerna run test",
+    "start": "concurrently \"npm run start:server\" \"npm run start:frontend\"",
+    "start:server": "node packages/mcp-core/dist/server/index.js",
+    "start:frontend": "cd packages/web-interface && npm start",
+    "dev": "lerna run dev --parallel",
+    "lint": "eslint packages/*/src --ext .ts,.tsx",
+    "format": "prettier --write \"packages/*/src/**/*.{ts,tsx,json}\"",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "deploy": "npm run build && npm run docker:build && npm run docker:push",
+    "setup": "bash setup.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "concurrently": "^8.0.0",
+    "eslint": "^8.0.0",
+    "lerna": "^7.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/mcp-aws-assessment.git"
+  },
+  "keywords": [
+    "mcp",
+    "aws",
+    "assessment",
+    "security",
+    "cost-optimization",
+    "compliance",
+    "automation"
+  ],
+  "author": "Your Company",
+  "license": "MIT"
+}

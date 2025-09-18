@@ -1,0 +1,130 @@
+version: '3.8'
+
+services:
+  # Frontend - React Development Server
+  frontend-dev:
+    build:
+      context: ./packages/web-interface
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - REACT_APP_API_URL=http://localhost:8000
+      - REACT_APP_WS_URL=ws://localhost:8000
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - ./packages/web-interface:/app
+      - /app/node_modules
+    depends_on:
+      - backend-dev
+    networks:
+      - aws-gamechange-dev-network
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+  # Backend - FastAPI Development Server
+  backend-dev:
+    build:
+      context: ./packages/backend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres-dev:5432/aws_gamechange_dev
+      - REDIS_URL=redis://redis-dev:6379
+      - JWT_SECRET_KEY=dev-jwt-secret-key
+      - PYTHONPATH=/app
+      - RELOAD=true
+    volumes:
+      - ./packages/backend:/app
+    depends_on:
+      - postgres-dev
+      - redis-dev
+    networks:
+      - aws-gamechange-dev-network
+    restart: unless-stopped
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Database - PostgreSQL Development
+  postgres-dev:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=aws_gamechange_dev
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+      - ./packages/backend/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - aws-gamechange-dev-network
+    restart: unless-stopped
+
+  # Cache - Redis Development
+  redis-dev:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_dev_data:/data
+    networks:
+      - aws-gamechange-dev-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+  # Message Queue - RabbitMQ Development
+  rabbitmq-dev:
+    image: rabbitmq:3-management-alpine
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=password
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    volumes:
+      - rabbitmq_dev_data:/var/lib/rabbitmq
+    networks:
+      - aws-gamechange-dev-network
+    restart: unless-stopped
+
+  # Database Admin - pgAdmin
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@example.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres-dev
+    networks:
+      - aws-gamechange-dev-network
+    restart: unless-stopped
+
+  # Redis Admin - Redis Commander
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    environment:
+      - REDIS_HOSTS=local:redis-dev:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis-dev
+    networks:
+      - aws-gamechange-dev-network
+    restart: unless-stopped
+
+volumes:
+  postgres_dev_data:
+  redis_dev_data:
+  rabbitmq_dev_data:
+  pgadmin_data:
+
+networks:
+  aws-gamechange-dev-network:
+    driver: bridge

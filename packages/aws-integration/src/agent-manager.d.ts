@@ -1,0 +1,34 @@
+import { EventEmitter } from 'events';
+import { AssessmentTask, WorkerConfig, QueueMetrics, HealthStatus, AgentResult } from './types.js';
+export declare class AgentManager extends EventEmitter {
+    private tasks;
+    private runningTasks;
+    private workers;
+    private config;
+    private healthCheckInterval?;
+    private metrics;
+    private securityAgent;
+    private costAgent;
+    private performanceAgent;
+    private complianceAgent;
+    constructor(config: WorkerConfig);
+    private initializeWorkers;
+    private startHealthCheck;
+    private performHealthCheck;
+    submitTask(task: AssessmentTask): Promise<string>;
+    private assignTaskToWorker;
+    private findAvailableWorker;
+    cancelTask(taskId: string): Promise<boolean>;
+    getTask(taskId: string): AssessmentTask | undefined;
+    getAllTasks(): AssessmentTask[];
+    getPendingTasks(): AssessmentTask[];
+    getRunningTasks(): AssessmentTask[];
+    getMetrics(): QueueMetrics;
+    getHealthStatus(): HealthStatus;
+    private emitEvent;
+    executeSecurityAssessment(accountId: string, regions: string[]): Promise<AgentResult>;
+    executeCostAssessment(accountId: string, regions: string[]): Promise<AgentResult>;
+    executePerformanceAssessment(accountId: string, regions: string[]): Promise<AgentResult>;
+    executeComplianceAssessment(accountId: string, regions: string[]): Promise<AgentResult>;
+    shutdown(): Promise<void>;
+}
